@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🧠 Human Counselor - AI Emotion Journal</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            text-align: center;
+            margin: 0;
+            padding: 40px;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+        
+        .dark-mode {
+            background-color: #121212;
+            color: #f0f2f5;
+        }
+        
+        h1 {
+            color: #2d6a4f;
+        }
+        
+        textarea {
+            width: 70%;
+            height: 150px;
+            font-size: 16px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            padding: 10px;
+            resize: none;
+            margin-top: 20px;
+            outline: none;
+        }
+        
+        button {
+            margin: 10px;
+            padding: 12px 25px;
+            background-color: #4caf50;
+            color: white;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #388e3c;
+        }
+        
+        .result-box {
+            margin-top: 40px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 70%;
+            display: inline-block;
+            padding: 20px;
+            text-align: left;
+        }
+        
+        .result-box h3 {
+            color: #2d6a4f;
+            margin-top: 0;
+        }
+        
+        .footer {
+            margin-top: 50px;
+            color: gray;
+            font-size: 14px;
+        }
+        
+        .voice-btn {
+            background-color: #2d6a4f;
+        }
+        
+        #history {
+            margin-top: 40px;
+            width: 70%;
+            text-align: left;
+            display: inline-block;
+        }
+        
+        #history h3 {
+            color: #2d6a4f;
+        }
+        
+        .mood-item {
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dark-mode .mood-item {
+            background: #1e1e1e;
+        }
+        
+        #affirmation {
+            background: #e8f5e9;
+            border-radius: 10px;
+            display: inline-block;
+            padding: 15px;
+            margin-top: 25px;
+            font-style: italic;
+            color: #2d6a4f;
+        }
+        
+        #breathe {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 100;
+        }
+        
+        #breathe h2 {
+            margin: 0 0 10px 0;
+        }
+        
+        #breathe p {
+            font-size: 20px;
+        }
+        
+        .dark-mode #breathe {
+            background: #222;
+            color: #eee;
+        }
+    </style>
+</head>
+
+<body>
+    <button onclick="toggleTheme()">🌗 Theme</button>
+
+    <h1>🧠 Human Counselor - AI Emotion Journal</h1>
+    <p>Your safe, private space to reflect, express, and grow 🌿</p>
+
+    <textarea id="userInput" placeholder="How are you feeling today?"></textarea><br>
+    <button onclick="analyzeEmotion()">Analyze Emotion</button>
+    <button class="voice-btn" onclick="startVoiceInput()">🎤 Speak</button>
+    <button onclick="showBreathing()">🫁 Relax</button>
+    <button onclick="toggleAnonymous()">🙈 Anonymous Mode</button>
+
+    <div id="result" class="result-box" style="display:none;">
+        <h3>Emotion Analysis Result:</h3>
+        <p><b>Sentiment:</b> <span id="sentiment"></span></p>
+        <p><b>Detected Emotion:</b> <span id="emotion"></span></p>
+        <p><b>Coping Suggestion:</b> <span id="advice"></span></p>
+    </div>
+
+    <div id="affirmation"></div>
+
+    <div id="history">
+        <h3>🪶 Your Journal History</h3>
+        <div id="moodHistory"></div>
+    </div>
+
+    <div id="breathe">
+        <h2>🫁 Breathe with Me</h2>
+        <p id="breatheText">Inhale...</p>
+        <button onclick="closeBreathing()">Close</button>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 Human Counselor | For your emotional well-being ❤️</p>
+    </div>
+
+    <script>
+        let anonymousMode = false;
+        let dark = false;
+
+        function analyzeEmotion() {
+            const text = document.getElementById("userInput").value.trim();
+            if (text === "") return alert("Please share your thoughts.");
+
+            const sentimentEl = document.getElementById("sentiment");
+            const emotionEl = document.getElementById("emotion");
+            const adviceEl = document.getElementById("advice");
+            const resultDiv = document.getElementById("result");
+            const historyDiv = document.getElementById("moodHistory");
+
+            let sentiment = "Neutral";
+            if (text.match(/happy|joy|love|good/i)) sentiment = "Positive";
+            else if (text.match(/sad|angry|tired|depressed|anxious/i)) sentiment = "Negative";
+
+            let emotion = "Neutral";
+            if (text.match(/happy|excited|joy/i)) emotion = "Joy";
+            else if (text.match(/angry|frustrated/i)) emotion = "Anger";
+            else if (text.match(/sad|lonely|cry/i)) emotion = "Sadness";
+            else if (text.match(/fear|nervous|scared/i)) emotion = "Fear";
+
+            let advice = "Try journaling or mindfulness.";
+            if (emotion === "Joy") advice = "Keep this positive energy flowing 🌞";
+            else if (emotion === "Anger") advice = "Pause and take a few deep breaths 💪";
+            else if (emotion === "Sadness") advice = "Reach out to a friend or listen to calming music 💙";
+            else if (emotion === "Fear") advice = "You are safe. Try a grounding exercise 🌬️";
+
+            sentimentEl.innerText = sentiment;
+            emotionEl.innerText = emotion;
+            adviceEl.innerText = advice;
+            resultDiv.style.display = "block";
+
+            const entry = anonymousMode ? "Anonymous Entry" : text;
+            const date = new Date().toLocaleString();
+            const mood = document.createElement("div");
+            mood.className = "mood-item";
+            mood.innerHTML = `<b>${date}</b><br>${entry}<br><i>${emotion}</i> (${sentiment})`;
+            historyDiv.prepend(mood);
+
+            document.getElementById("userInput").value = "";
+            saveHistory();
+            generateAffirmation();
+        }
+
+        function generateAffirmation() {
+            const affirmations = [
+                "You are stronger than you think 🌈",
+                "Every emotion is valid. Feel it, don’t fear it 💚",
+                "You deserve peace, joy, and kindness ✨",
+                "Keep showing up for yourself 🌻",
+                "It’s okay to not be okay sometimes 💫"
+            ];
+            const random = affirmations[Math.floor(Math.random() * affirmations.length)];
+            document.getElementById("affirmation").innerText = random;
+        }
+
+        function startVoiceInput() {
+            if (!('webkitSpeechRecognition' in window)) {
+                alert("Sorry, voice recognition not supported.");
+                return;
+            }
+            const recognition = new webkitSpeechRecognition();
+            recognition.lang = "en-US";
+            recognition.onresult = function(event) {
+                document.getElementById("userInput").value = event.results[0][0].transcript;
+            };
+            recognition.start();
+        }
+
+        function toggleTheme() {
+            dark = !dark;
+            document.body.classList.toggle("dark-mode");
+        }
+
+        function toggleAnonymous() {
+            anonymousMode = !anonymousMode;
+            alert(anonymousMode ? "Anonymous mode ON 🙈" : "Anonymous mode OFF 👤");
+        }
+
+        // Mood history persistence
+        function saveHistory() {
+            localStorage.setItem("moodHistory", document.getElementById("moodHistory").innerHTML);
+        }
+
+        function loadHistory() {
+            const data = localStorage.getItem("moodHistory");
+            if (data) document.getElementById("moodHistory").innerHTML = data;
+        }
+
+        // Breathing exercise
+        function showBreathing() {
+            const popup = document.getElementById("breathe");
+            popup.style.display = "block";
+            const text = document.getElementById("breatheText");
+            let steps = ["Inhale deeply... 🌬️", "Hold... ✋", "Exhale slowly... 😌"];
+            let i = 0;
+            const interval = setInterval(() => {
+                text.innerText = steps[i];
+                i = (i + 1) % steps.length;
+            }, 3000);
+            popup.dataset.interval = interval;
+        }
+
+        function closeBreathing() {
+            const popup = document.getElementById("breathe");
+            popup.style.display = "none";
+            clearInterval(popup.dataset.interval);
+        }
+
+        loadHistory();
+        generateAffirmation();
+    </script>
+</body>
+
+</html>
